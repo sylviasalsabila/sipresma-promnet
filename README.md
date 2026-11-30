@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # SIPRESMA - Sistem Informasi Prestasi dan Lomba Mahasiswa
 
 SIPRESMA merupakan sistem informasi berbasis web yang dikembangkan untuk membantu pengelolaan informasi lomba, pengajuan dosen pembimbing, pemantauan perkembangan lomba, serta pendataan prestasi mahasiswa di program studi.
