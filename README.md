@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SIPRESMA - Sistem Informasi Prestasi dan Lomba Mahasiswa
 
 SIPRESMA merupakan sistem informasi berbasis web yang dikembangkan untuk membantu pengelolaan informasi lomba, pengajuan dosen pembimbing, pemantauan perkembangan lomba, serta pendataan prestasi mahasiswa di program studi.
@@ -17,8 +18,9 @@ Memudahkan mahasiswa dalam memperoleh informasi lomba dan mengajukan dosen pembi
 ## Teknologi
 - HTML
 - CSS
-- PHP
-- MySQL
 
 ## Mata Kuliah
 Pemrograman Internet (Promnet)
+=======
+#sipresma-promnet 
+>>>>>>> 8fd0a5f2dde5ed6a7a711efe4c6c0816b764339b
