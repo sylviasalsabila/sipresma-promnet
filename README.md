@@ -21,6 +21,3 @@ Memudahkan mahasiswa dalam memperoleh informasi lomba dan mengajukan dosen pembi
 
 ## Mata Kuliah
 Pemrograman Internet (Promnet)
-=======
-#sipresma-promnet 
->>>>>>> 8fd0a5f2dde5ed6a7a711efe4c6c0816b764339b
