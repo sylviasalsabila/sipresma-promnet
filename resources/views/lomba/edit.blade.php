@@ -1,76 +1,119 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Lomba - SIPRESMA</title>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>Edit Informasi Lomba</h1>
+@section('title', 'Edit Lomba')
+@section('header', 'Kelola Informasi Lomba')
 
-    <form action="{{ route('lomba.update', $lomba->id) }}" method="POST">
-        @csrf
-        @method('PUT')
+@section('content')
+    <div class="max-w-3xl">
+        <!-- Tombol Kembali & Judul -->
+        <div class="mb-6">
+            <a href="{{ route('lomba.index') }}" class="text-sm text-indigo-600 hover:underline font-medium">
+                ← Kembali ke Daftar Lomba
+            </a>
+            <h2 class="text-xl font-bold text-slate-800 mt-2">Edit Informasi Lomba</h2>
+            <p class="text-sm text-slate-500">Perbarui detail informasi lomba yang sudah tersimpan.</p>
+        </div>
 
-        <label>Nama Lomba</label><br>
-        <input type="text" name="nama_lomba"
-            value="{{ $lomba->nama_lomba }}" required>
-        <br><br>
+        <!-- Pesan Error Validasi -->
+        @if ($errors->any())
+            <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl mb-6 text-sm">
+                <strong class="font-semibold">Perubahan belum berhasil disimpan:</strong>
+                <ul class="list-disc list-inside mt-1 space-y-0.5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-        <label>Kategori Lomba</label><br>
-        <select name="kategori_id">
-            <option value="">-- Pilih Kategori --</option>
+        <!-- Kotak Form -->
+        <form action="{{ route('lomba.update', $lomba->id) }}" method="POST" class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
+            @csrf
+            @method('PUT')
 
-            @foreach ($kategoris as $kategori)
-                <option value="{{ $kategori->id }}"
-                    {{ $lomba->kategori_id == $kategori->id ? 'selected' : '' }}>
-                    {{ $kategori->nama_kategori }}
-                </option>
-            @endforeach
-        </select>
-        <br><br>
+            <!-- Nama Lomba -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Nama Lomba <span class="text-rose-500">*</span></label>
+                <input type="text" name="nama_lomba" value="{{ old('nama_lomba', $lomba->nama_lomba) }}" required
+                       class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
 
-        <label>Penyelenggara</label><br>
-        <input type="text" name="penyelenggara"
-            value="{{ $lomba->penyelenggara }}" required>
-        <br><br>
+            <!-- Baris 2 Kolom: Kategori & Penyelenggara -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Kategori Lomba</label>
+                    <select name="kategori_id" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Pilih Kategori --</option>
+                        @foreach ($kategoris as $kategori)
+                            <option value="{{ $kategori->id }}" {{ old('kategori_id', $lomba->kategori_id) == $kategori->id ? 'selected' : '' }}>
+                                {{ $kategori->nama_kategori }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-        <label>Deskripsi</label><br>
-        <textarea name="deskripsi">{{ $lomba->deskripsi }}</textarea>
-        <br><br>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Penyelenggara <span class="text-rose-500">*</span></label>
+                    <input type="text" name="penyelenggara" value="{{ old('penyelenggara', $lomba->penyelenggara) }}" required
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
 
-        <label>Tanggal Mulai</label><br>
-        <input type="date" name="tanggal_mulai"
-            value="{{ $lomba->tanggal_mulai }}">
-        <br><br>
+            <!-- Deskripsi -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Deskripsi</label>
+                <textarea name="deskripsi" rows="3"
+                          class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('deskripsi', $lomba->deskripsi) }}</textarea>
+            </div>
 
-        <label>Tanggal Selesai</label><br>
-        <input type="date" name="tanggal_selesai"
-            value="{{ $lomba->tanggal_selesai }}">
-        <br><br>
+            <!-- Baris 2 Kolom: Tanggal Mulai & Tanggal Selesai -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Tanggal Mulai</label>
+                    <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', $lomba->tanggal_mulai) }}"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
 
-        <label>Lokasi</label><br>
-        <input type="text" name="lokasi"
-            value="{{ $lomba->lokasi }}">
-        <br><br>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Tanggal Selesai</label>
+                    <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai', $lomba->tanggal_selesai) }}"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
 
-        <label>Link Pendaftaran</label><br>
-        <input type="text" name="link_pendaftaran"
-            value="{{ $lomba->link_pendaftaran }}">
-        <br><br>
+            <!-- Baris 2 Kolom: Lokasi & Link Pendaftaran -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Lokasi</label>
+                    <input type="text" name="lokasi" value="{{ old('lokasi', $lomba->lokasi) }}"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
 
-        <label>Status</label><br>
-        <select name="status">
-            <option value="aktif" {{ $lomba->status == 'aktif' ? 'selected' : '' }}>Aktif</option>
-            <option value="selesai" {{ $lomba->status == 'selesai' ? 'selected' : '' }}>Selesai</option>
-        </select>
-        <br><br>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Link Pendaftaran</label>
+                    <input type="text" name="link_pendaftaran" value="{{ old('link_pendaftaran', $lomba->link_pendaftaran) }}"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
 
-        <button type="submit">Simpan Perubahan</button>
-    </form>
+            <!-- Status -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
+                <select name="status" class="w-full sm:w-1/2 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="aktif" {{ old('status', $lomba->status) == 'aktif' ? 'selected' : '' }}>Aktif</option>
+                    <option value="selesai" {{ old('status', $lomba->status) == 'selesai' ? 'selected' : '' }}>Selesai</option>
+                </select>
+            </div>
 
-    <br>
-
-    <a href="{{ route('lomba.index') }}">Kembali</a>
-
-</body>
-</html>
+            <!-- Tombol Aksi -->
+            <div class="pt-4 border-t border-slate-100 flex items-center gap-3">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm transition">
+                    Simpan Perubahan
+                </button>
+                <a href="{{ route('lomba.index') }}" class="text-sm font-medium text-slate-600 hover:text-slate-800 px-4 py-2.5">
+                    Batal
+                </a>
+            </div>
+        </form>
+    </div>
+@endsection
