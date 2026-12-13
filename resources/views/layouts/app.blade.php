@@ -54,7 +54,7 @@
                     <a href="{{ route('dosen.dashboard') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('dosen.dashboard') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-600' }}">
                         📊 Dashboard Dosen
                     </a>
-                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">
+                    <a href="{{ route('katalog.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">
                         🏆 Info Lomba Prodi
                     </a>
                     <a href="{{ route('pengajuan.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('pengajuan.*') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-600' }}">
@@ -67,7 +67,7 @@
                     <a href="{{ route('mahasiswa.dashboard') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('mahasiswa.dashboard') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-600' }}">
                         📊 Dashboard Mahasiswa
                     </a>
-                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">
+                    <a href="{{ route('katalog.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">
                         🏆 Cari Info Lomba
                     </a>
                     <a href="{{ route('dosen-data.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('dosen-data.*') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-600' }}">

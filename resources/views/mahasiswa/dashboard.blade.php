@@ -28,7 +28,7 @@
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <h3 class="font-bold text-slate-800 mb-3">Langkah Memulai Kompetisi</h3>
         <p class="text-sm text-slate-600 mb-4">Lihat daftar lomba yang sedang dibuka untuk memilih kompetisi yang ingin diikuti bersama timmu.</p>
-        <a href="{{ route('home') }}" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+        <a href="{{ route('katalog.index') }}" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
             Lihat Katalog Lomba →
         </a>
     </div>

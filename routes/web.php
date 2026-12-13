@@ -27,6 +27,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/dashboard', fn() => view('admin.dashboard'))->name('admin.dashboard');
     Route::get('/dosen/dashboard', fn() => view('dosen.dashboard'))->name('dosen.dashboard');
     Route::get('/mahasiswa/dashboard', fn() => view('mahasiswa.dashboard'))->name('mahasiswa.dashboard');
+    Route::get('/katalog-lomba', function () {
+        $lombas = Lomba::with('kategori')->latest()->get();
+        return view('katalog.index', compact('lombas'));
+    })->name('katalog.index');
 
     Route::resource('lomba', LombaController::class);
     Route::resource('kategori', KategoriController::class);

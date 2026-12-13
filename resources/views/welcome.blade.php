@@ -27,10 +27,23 @@
 
             <div class="flex items-center gap-4">
                 <a href="#katalog-lomba" class="text-sm font-medium text-slate-600 hover:text-indigo-600">Info Lomba</a>
-                <!-- Tombol sementara untuk masuk ke dashboard admin -->
-                <a href="{{ route('login') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">
-                    Masuk Sistem
-                </a>
+                
+                @auth
+                    @php
+                        $dashboardRoute = match(Auth::user()->role) {
+                            'admin' => route('admin.dashboard'),
+                            'dosen' => route('dosen.dashboard'),
+                            default => route('mahasiswa.dashboard'),
+                        };
+                    @endphp
+                    <a href="{{ $dashboardRoute }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">
+                        Ke Dashboard Saya →
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">
+                        Masuk Sistem
+                    </a>
+                @endauth
             </div>
         </div>
     </nav>
@@ -50,7 +63,7 @@
 
             <!-- Kotak Pencarian Cepat -->
             <div class="max-w-lg mx-auto">
-                <input type="text" id="searchInput" placeholder="Cari nama lomba atau penyelenggara..."
+                <input type="text" id="searchInput" placeholder="Cari nama lomba, bidang, atau penyelenggara..."
                        class="w-full px-4 py-3 text-sm border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
         </div>
@@ -83,53 +96,89 @@
             @forelse ($lombas as $lomba)
                 <article class="lomba-card bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between"
                          data-category="{{ strtolower($lomba->kategori->nama_kategori ?? 'umum') }}"
-                         data-search="{{ strtolower($lomba->nama_lomba . ' ' . $lomba->penyelenggara) }}">
+                         data-search="{{ strtolower($lomba->nama_lomba . ' ' . $lomba->penyelenggara . ' ' . ($lomba->bidang ?? '') . ' ' . ($lomba->biaya ?? '')) }}">
                     <div>
-                        <!-- Header Kartu -->
-                        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-5 text-white">
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="bg-white/20 backdrop-blur-sm text-xs font-medium px-2.5 py-1 rounded-md">
+                        <!-- Bagian Poster Lomba -->
+                        <div class="relative h-48 bg-gradient-to-br from-indigo-600 to-blue-600 overflow-hidden">
+                            @if ($lomba->poster)
+                                <img src="{{ asset('storage/' . $lomba->poster) }}" alt="Poster {{ $lomba->nama_lomba }}" class="w-full h-full object-cover">
+                            @else
+                                <div class="w-full h-full flex flex-col items-center justify-center text-white/80 p-4 text-center">
+                                    <span class="text-3xl mb-1">🏆</span>
+                                    <span class="text-xs font-medium">{{ $lomba->penyelenggara }}</span>
+                                </div>
+                            @endif
+
+                            <!-- Badge Kategori & Status di Atas Poster -->
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                                <span class="bg-slate-900/70 backdrop-blur-sm text-white text-xs font-medium px-2.5 py-1 rounded-md">
                                     {{ $lomba->kategori->nama_kategori ?? 'Umum' }}
                                 </span>
-                                <span class="text-xs font-semibold px-2 py-0.5 rounded-full {{ strtolower($lomba->status) == 'aktif' ? 'bg-emerald-400/20 text-emerald-100' : 'bg-slate-900/30 text-slate-200' }}">
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full {{ strtolower($lomba->status) == 'aktif' ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-200' }}">
                                     {{ ucfirst($lomba->status) }}
                                 </span>
                             </div>
-                            <h3 class="font-bold text-lg leading-snug line-clamp-2">
-                                {{ $lomba->nama_lomba }}
-                            </h3>
                         </div>
 
                         <!-- Isi Kartu -->
                         <div class="p-5 space-y-3">
-                            <p class="text-xs font-medium text-slate-500">
-                                Penyelenggara: <span class="text-slate-700 font-semibold">{{ $lomba->penyelenggara }}</span>
-                            </p>
+                            <div>
+                                <p class="text-xs font-medium text-indigo-600 mb-1">{{ $lomba->penyelenggara }}</p>
+                                <h3 class="font-bold text-lg text-slate-900 leading-snug line-clamp-2">
+                                    {{ $lomba->nama_lomba }}
+                                </h3>
+                                @if ($lomba->bidang)
+                                    <p class="text-xs text-slate-500 mt-1">📌 Bidang: <span class="font-medium text-slate-700">{{ $lomba->bidang }}</span></p>
+                                @endif
+                            </div>
 
                             <p class="text-sm text-slate-600 line-clamp-2">
                                 {{ $lomba->deskripsi ?? 'Tidak ada deskripsi tambahan.' }}
                             </p>
 
-                            <div class="text-xs text-slate-500 space-y-1 pt-2 border-t border-slate-100">
+                            <div class="text-xs text-slate-500 space-y-1.5 pt-3 border-t border-slate-100">
+                                @if ($lomba->biaya)
+                                    <div class="text-xs text-slate-500">
+                                        <p class="font-medium text-slate-600 mb-0.5">💰 Biaya Pendaftaran:</p>
+                                        <ul class="list-disc list-inside space-y-0.5 text-emerald-700 font-semibold">
+                                            @foreach (explode('|', $lomba->biaya) as $itemBiaya)
+                                                <li>{{ trim($itemBiaya) }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
                                 <p>📅 Jadwal: {{ $lomba->tanggal_mulai ?? '-' }} s/d {{ $lomba->tanggal_selesai ?? '-' }}</p>
                                 <p>📍 Lokasi: {{ $lomba->lokasi ?? 'Online / Daring' }}</p>
                             </div>
+
+                            @if ($lomba->ketentuan)
+                                <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-3 text-xs text-slate-600">
+                                    <p class="font-semibold text-slate-700 mb-1">📋 Ketentuan:</p>
+                                    <p class="whitespace-pre-line leading-relaxed">{{ $lomba->ketentuan }}</p>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
                     <!-- Footer Kartu -->
-                    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
                         @if ($lomba->link_pendaftaran)
                             <a href="{{ $lomba->link_pendaftaran }}" target="_blank" class="text-xs font-semibold text-indigo-600 hover:underline">
-                                Link Pendaftaran ↗
+                                Daftar Lomba ↗
                             </a>
                         @else
                             <span class="text-xs text-slate-400">Info via Prodi</span>
                         @endif
 
-                        <a href="{{ route('lomba.index') }}" class="text-xs font-semibold text-slate-700 hover:text-indigo-600">
-                            Ajukan Pembimbing →
-                        </a>
+                        @auth
+                            <a href="{{ route('pengajuan.create') }}" class="text-xs font-semibold text-slate-700 hover:text-indigo-600">
+                                Ajukan Pembimbing →
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}" class="text-xs font-semibold text-slate-700 hover:text-indigo-600">
+                                Ajukan Pembimbing →
+                            </a>
+                        @endauth
                     </div>
                 </article>
             @empty

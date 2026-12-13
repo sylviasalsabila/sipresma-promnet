@@ -8,15 +8,20 @@ use App\Models\Kategori;
 class Lomba extends Model
 {
     protected $fillable = [
+        'kategori_id',
+        'bidang',
         'nama_lomba',
         'penyelenggara',
+        'biaya',
         'deskripsi',
+        'ketentuan',
+        'poster',
         'tanggal_mulai',
         'tanggal_selesai',
         'lokasi',
         'link_pendaftaran',
+        'kontak_cp',
         'status',
-        'kategori_id'
     ];
 
     public function kategori()

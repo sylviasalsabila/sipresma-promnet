@@ -27,7 +27,7 @@
         @endif
 
         <!-- Kotak Form -->
-        <form action="{{ route('lomba.store') }}" method="POST" class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <form action="{{ route('lomba.store') }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
             @csrf
 
             <!-- Nama Lomba -->
@@ -58,11 +58,33 @@
                 </div>
             </div>
 
+            <!-- Baris 2 Kolom: Bidang / Sub Lomba & Biaya Pendaftaran -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Bidang / Sub Lomba</label>
+                    <input type="text" name="bidang" value="{{ old('bidang') }}" placeholder="Contoh: UI/UX Design, Web Dev, CTF"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Biaya Pendaftaran</label>
+                    <input type="text" name="biaya" value="{{ old('biaya') }}" placeholder="Contoh: Gratis / Batch 1: 80k"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
             <!-- Deskripsi -->
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1.5">Deskripsi</label>
-                <textarea name="deskripsi" rows="3" placeholder="Tuliskan deskripsi singkat atau persyaratan lomba..."
+                <textarea name="deskripsi" rows="3" placeholder="Tuliskan deskripsi singkat atau topik utama lomba..."
                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('deskripsi') }}</textarea>
+            </div>
+
+            <!-- Ketentuan & Syarat Tim -->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Ketentuan & Syarat Tim</label>
+                <textarea name="ketentuan" rows="3" placeholder="Contoh: Mahasiswa aktif D3/D4/S1, tim 2-3 orang dari institusi yang sama..."
+                          class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('ketentuan') }}</textarea>
             </div>
 
             <!-- Baris 2 Kolom: Tanggal Mulai & Tanggal Selesai -->
@@ -92,6 +114,15 @@
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Link Pendaftaran</label>
                     <input type="text" name="link_pendaftaran" value="{{ old('link_pendaftaran') }}" placeholder="https://..."
                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <!-- Baris 2 Kolom: Kontak CP & Poster Lomba -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Poster Lomba (JPG/PNG, Maks 2MB)</label>
+                    <input type="file" name="poster" accept="image/*"
+                           class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50">
                 </div>
             </div>
 
