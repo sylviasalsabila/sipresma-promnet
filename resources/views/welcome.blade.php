@@ -371,7 +371,16 @@
                 biayaItems.forEach(item => {
                     const li = document.createElement('li');
                     li.className = 'flex items-start gap-2';
-                    li.innerHTML = `<span class="text-emerald-600 font-bold">•</span><span>${item}</span>`;
+
+                    const bullet = document.createElement('span');
+                    bullet.className = 'text-emerald-600 font-bold';
+                    bullet.textContent = '•';
+
+                    const text = document.createElement('span');
+                    text.textContent = item;
+
+                    li.appendChild(bullet);
+                    li.appendChild(text);
                     biayaList.appendChild(li);
                 });
                 biayaWrap.classList.remove('hidden');

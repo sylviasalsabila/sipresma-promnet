@@ -120,7 +120,13 @@
             <!-- Baris 2 Kolom: Kontak CP & Poster Lomba -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Poster Lomba (JPG/PNG, Maks 2MB)</label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Kontak CP</label>
+                    <input type="text" name="kontak_cp" value="{{ old('kontak_cp') }}" placeholder="Contoh: 081234567890 / @panitia"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Poster Lomba (JPG/PNG/WEBP, Maks 2MB)</label>
                     <input type="file" name="poster" accept="image/*"
                            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50">
                 </div>

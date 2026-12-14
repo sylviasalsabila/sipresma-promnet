@@ -10,9 +10,10 @@
     </div>
 
     @php
-        $labelStatus = $statusPengajuanLabel ?? 'Belum Mengajukan';
         $statusColor = match (strtolower($labelStatus)) {
             'disetujui' => 'text-emerald-600',
+            'menunggu acc selesai' => 'text-purple-600',
+            'selesai bimbingan' => 'text-sky-600',
             'ditolak' => 'text-rose-600',
             'menunggu acc' => 'text-amber-600',
             default => 'text-slate-700',

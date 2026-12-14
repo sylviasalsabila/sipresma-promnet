@@ -15,6 +15,13 @@
         </a>
     </div>
 
+    <!-- Alert Sukses -->
+    @if (session('success'))
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <!-- Kotak Tabel -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
@@ -42,7 +49,7 @@
                             </td>
                             <td class="py-3.5 px-4 text-slate-600">{{ $lomba->penyelenggara }}</td>
                             <td class="py-3.5 px-4 text-slate-600 text-xs">
-                                {{ $lomba->tanggal_mulai ?? '-' }} s/d {{ $lomba->tanggal_selesai ?? '-' }}
+                                {{ $lomba->tanggal_mulai?->format('Y-m-d') ?? '-' }} s/d {{ $lomba->tanggal_selesai?->format('Y-m-d') ?? '-' }}
                             </td>
                             <td class="py-3.5 px-4">
                                 @if(strtolower($lomba->status) == 'buka' || strtolower($lomba->status) == 'aktif')
