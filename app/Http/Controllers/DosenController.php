@@ -16,7 +16,7 @@ class DosenController extends Controller
 
         $pengajuanDisetujui = Pengajuan::whereIn(
             DB::raw('LOWER(TRIM(COALESCE(status_acc, "")))'),
-            ['disetujui', 'diterima', 'aktif', 'approved']
+            ['disetujui', 'diterima', 'aktif', 'approved', 'menunggu_selesai']
         )->get();
 
         $userIdsByName = User::pluck('id', 'name');
