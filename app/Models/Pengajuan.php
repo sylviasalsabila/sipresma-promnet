@@ -31,4 +31,9 @@ class Pengajuan extends Model
     {
         return $this->belongsTo(Lomba::class);
     }
+
+    public function prestasis()
+    {
+        return $this->hasMany(Prestasi::class);
+    }
 }

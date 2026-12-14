@@ -39,4 +39,9 @@ class Dosen extends Model
 
         return $digits;
     }
+
+    public function pengajuans()
+    {
+        return $this->hasMany(Pengajuan::class);
+    }
 }

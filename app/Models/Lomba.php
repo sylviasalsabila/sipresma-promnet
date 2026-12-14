@@ -28,4 +28,17 @@ class Lomba extends Model
     {
         return $this->belongsTo(Kategori::class);
     }
+
+    public function pengajuans()
+    {
+        return $this->hasMany(Pengajuan::class);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_mulai' => 'date',
+            'tanggal_selesai' => 'date',
+        ];
+    }
 }
