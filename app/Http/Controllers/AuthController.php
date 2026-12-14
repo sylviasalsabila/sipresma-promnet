@@ -7,13 +7,11 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    // Menampilkan halaman login
     public function showLogin()
     {
         return view('auth.login');
     }
 
-    // Memproses login
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -23,16 +21,28 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+
             $role = Auth::user()->role;
 
-            // Arahkan sesuai peran pengguna
             if ($role === 'admin') {
                 return redirect()->route('admin.dashboard');
-            } elseif ($role === 'dosen') {
+            }
+
+            if ($role === 'dosen') {
                 return redirect()->route('dosen.dashboard');
-            } else {
+            }
+
+            if ($role === 'mahasiswa') {
                 return redirect()->route('mahasiswa.dashboard');
             }
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withErrors([
+                'email' => 'Role pengguna tidak dikenali.',
+            ])->onlyInput('email');
         }
 
         return back()->withErrors([
@@ -40,10 +50,10 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    // Proses logout
     public function logout(Request $request)
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
