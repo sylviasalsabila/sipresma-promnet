@@ -6,17 +6,17 @@ SIPRESMA merupakan sistem informasi berbasis web yang dikembangkan untuk membant
 Memudahkan mahasiswa dalam memperoleh informasi lomba dan mengajukan dosen pembimbing, sekaligus membantu program studi dalam mengelola data keikutsertaan dan prestasi mahasiswa.
 
 ## Fitur Utama
-- Informasi lomba
-- Direktori dosen pembimbing
-- Pengajuan dosen pembimbing
-- Validasi pengajuan pembimbing
+- Informasi lomba (akses publik & katalog lomba)
+- Direktori dan rekomendasi dosen pembimbing
+- Pengajuan dan validasi bimbingan
 - Pelacakan progres lomba
 - Unggah dan verifikasi sertifikat prestasi
-- Rekapitulasi prestasi dan riwayat bimbingan
+- Dashboard dan rekapitulasi sesuai peran
 
 ## Teknologi
-- HTML
-- CSS
+- Laravel (PHP)
+- Blade, Tailwind CSS, JavaScript
+- MySQL / MariaDB
 
 ## Mata Kuliah
-Pemrograman Internet (Promnet)
+Pemrograman Internet
