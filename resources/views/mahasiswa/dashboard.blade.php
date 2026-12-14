@@ -10,6 +10,7 @@
     </div>
 
     @php
+        $labelStatus = $statusPengajuanLabel ?? 'Belum Mengajukan';
         $statusColor = match (strtolower($labelStatus)) {
             'disetujui' => 'text-emerald-600',
             'menunggu acc selesai' => 'text-purple-600',
@@ -35,6 +36,12 @@
 
                 @if (($pengajuanTerakhir->status_acc ?? '') === 'disetujui' && $pengajuanTerakhir->dosen)
                     @php
+                        $rawWaDash = (string) ($pengajuanTerakhir->dosen->wa_number ?? $pengajuanTerakhir->dosen->no_wa ?? '');
+                        $cleanWaDash = preg_replace('/[^0-9]/', '', $rawWaDash);
+                        if (str_starts_with($cleanWaDash, '0')) {
+                            $cleanWaDash = '62' . substr($cleanWaDash, 1);
+                        }
+
                         $pesanWaDash = urlencode(
                             "Halo Bapak/Ibu {$pengajuanTerakhir->dosen->nama_dosen}, perkenalkan saya " .
                             Auth::user()->name .
@@ -44,8 +51,8 @@
                         );
                     @endphp
                     <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                        @if ($pengajuanTerakhir->dosen->wa_number)
-                            <a href="https://wa.me/{{ $pengajuanTerakhir->dosen->wa_number }}?text={{ $pesanWaDash }}"
+                        @if ($cleanWaDash)
+                            <a href="https://wa.me/{{ $cleanWaDash }}?text={{ $pesanWaDash }}"
                                target="_blank" rel="noopener"
                                class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
                                 WhatsApp
