@@ -43,9 +43,14 @@
                     @php
                         $statusAcc = strtolower((string) ($item->status_acc ?? $item->status ?? 'menunggu'));
                         $badgeClass = match ($statusAcc) {
-                            'disetujui', 'diterima', 'aktif' => 'bg-emerald-50 text-emerald-700',
-                            'ditolak' => 'bg-rose-50 text-rose-700',
+                            'disetujui', 'diterima', 'aktif', 'approved' => 'bg-emerald-50 text-emerald-700',
+                            'ditolak', 'rejected' => 'bg-rose-50 text-rose-700',
                             default => 'bg-amber-50 text-amber-700',
+                        };
+                        $statusLabel = match ($statusAcc) {
+                            'disetujui', 'diterima', 'aktif', 'approved' => 'Disetujui',
+                            'ditolak', 'rejected' => 'Ditolak',
+                            default => 'Menunggu',
                         };
                     @endphp
                     <div class="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -64,7 +69,7 @@
                             </p>
                         </div>
                         <span class="inline-flex items-center self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full {{ $badgeClass }}">
-                            {{ ucfirst($statusAcc) }}
+                            {{ $statusLabel }}
                         </span>
                     </div>
                 @endforeach

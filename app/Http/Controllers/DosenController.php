@@ -3,13 +3,42 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dosen;
+use App\Models\Pengajuan;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DosenController extends Controller
 {
     public function index()
     {
         $dosens = Dosen::latest()->get();
+
+        $pengajuanDisetujui = Pengajuan::whereIn(
+            DB::raw('LOWER(TRIM(COALESCE(status_acc, "")))'),
+            ['disetujui', 'diterima', 'aktif', 'approved']
+        )->get();
+
+        $userIdsByName = User::pluck('id', 'name');
+
+        foreach ($dosens as $dosen) {
+            $matchedUserId = $userIdsByName[$dosen->nama_dosen] ?? null;
+
+            $terpakai = $pengajuanDisetujui->filter(function ($item) use ($dosen, $matchedUserId) {
+                $dosenId = (string) $item->dosen_id;
+                if ($dosenId === (string) $dosen->id) {
+                    return true;
+                }
+                if ($matchedUserId !== null && $dosenId === (string) $matchedUserId) {
+                    return true;
+                }
+                return false;
+            })->count();
+
+            $kuotaDasar = (int) ($dosen->kuota_bimbingan ?? 0);
+            $dosen->sisa_kuota = max(0, $kuotaDasar - $terpakai);
+            $dosen->tim_terpakai = $terpakai;
+        }
 
         return view('dosen_data.index', compact('dosens'));
     }

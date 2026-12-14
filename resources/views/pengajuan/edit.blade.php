@@ -14,6 +14,16 @@
             </h2>
         </div>
 
+        @if ($errors->any())
+            <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl mb-5 text-sm">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('pengajuan.update', $pengajuan->id) }}" method="POST" class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
             @csrf
             @method('PUT')
@@ -30,9 +40,11 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Keputusan Validasi (ACC) <span class="text-rose-500">*</span></label>
                     <select name="status_acc" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="menunggu" {{ $pengajuan->status_acc === 'menunggu' ? 'selected' : '' }}>Menunggu</option>
-                        <option value="disetujui" {{ $pengajuan->status_acc === 'disetujui' ? 'selected' : '' }}>Disetujui (ACC)</option>
-                        <option value="ditolak" {{ $pengajuan->status_acc === 'ditolak' ? 'selected' : '' }}>Ditolak</option>
+                        <option value="menunggu" {{ old('status_acc', $pengajuan->status_acc) === 'menunggu' ? 'selected' : '' }}>Menunggu</option>
+                        <option value="disetujui" {{ old('status_acc', $pengajuan->status_acc) === 'disetujui' ? 'selected' : '' }}>Disetujui (ACC)</option>
+                        <option value="ditolak" {{ old('status_acc', $pengajuan->status_acc) === 'ditolak' ? 'selected' : '' }}>Ditolak</option>
+                        <option value="menunggu_selesai" {{ old('status_acc', $pengajuan->status_acc) === 'menunggu_selesai' ? 'selected' : '' }}>Menunggu ACC Selesai</option>
+                        <option value="selesai" {{ old('status_acc', $pengajuan->status_acc) === 'selesai' ? 'selected' : '' }}>Selesai Bimbingan</option>
                     </select>
                 </div>
 
@@ -47,7 +59,7 @@
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Pilih Lomba</label>
                     <select name="lomba_id" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white">
                         @foreach ($lombas as $lomba)
-                            <option value="{{ $lomba->id }}" {{ $pengajuan->lomba_id == $lomba->id ? 'selected' : '' }}>
+                            <option value="{{ $lomba->id }}" {{ old('lomba_id', $pengajuan->lomba_id) == $lomba->id ? 'selected' : '' }}>
                                 {{ $lomba->nama_lomba }}
                             </option>
                         @endforeach
@@ -58,7 +70,7 @@
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Dosen Pembimbing Tujuan</label>
                     <select name="dosen_id" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white">
                         @foreach ($dosens as $dosen)
-                            <option value="{{ $dosen->id }}" {{ $pengajuan->dosen_id == $dosen->id ? 'selected' : '' }}>
+                            <option value="{{ $dosen->id }}" {{ old('dosen_id', $pengajuan->dosen_id) == $dosen->id ? 'selected' : '' }}>
                                 {{ $dosen->nama_dosen }} — {{ $dosen->bidang_keahlian }}
                             </option>
                         @endforeach
@@ -83,6 +95,16 @@
                     <input type="text" name="judul_karya" value="{{ old('judul_karya', $pengajuan->judul_karya) }}" required
                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg">
                 </div>
+
+                @if ($pengajuan->status_acc === 'disetujui')
+                    <div class="pt-2">
+                        <label class="inline-flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+                            <input type="checkbox" name="aksi_mahasiswa" value="ajukan_selesai"
+                                   class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            <span>Ajukan penyelesaian bimbingan ke dosen pembimbing (menunggu ACC selesai)</span>
+                        </label>
+                    </div>
+                @endif
             @endif
 
             <div class="pt-4 border-t border-slate-100 flex items-center gap-3">

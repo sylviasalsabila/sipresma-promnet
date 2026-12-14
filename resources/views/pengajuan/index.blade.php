@@ -12,7 +12,7 @@
             </p>
         </div>
         @if (Auth::user()->role === 'mahasiswa')
-            <a href="{{ route('pengajuan.create') }}" class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition">
+            <a href="{{ route('pengajuan.create') }}" class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition whitespace-nowrap">
                 + Ajukan Pembimbing
             </a>
         @endif
@@ -24,36 +24,52 @@
         </div>
     @endif
 
+    @if ($errors->any())
+        <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl mb-6 text-sm">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                         <th class="py-3.5 px-4 w-12">No</th>
-                        <th class="py-3.5 px-4">Tim & Ketua</th>
-                        <th class="py-3.5 px-4">Lomba & Judul Karya</th>
-                        <th class="py-3.5 px-4">Dosen Pembimbing</th>
-                        <th class="py-3.5 px-4">Status ACC</th>
-                        <th class="py-3.5 px-4 text-center w-44">Aksi</th>
+                        <th class="py-3.5 px-4 min-w-[150px]">Tim & Ketua</th>
+                        <th class="py-3.5 px-4 min-w-[220px]">Lomba & Judul Karya</th>
+                        <th class="py-3.5 px-4 min-w-[180px]">Dosen Pembimbing</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Status ACC</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 text-sm">
                     @forelse ($pengajuans as $item)
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3.5 px-4 text-slate-500">{{ $loop->iteration }}</td>
-                            <td class="py-3.5 px-4">
+                        <tr class="hover:bg-slate-50 transition align-middle">
+                            <td class="py-4 px-4 text-slate-500">{{ $loop->iteration }}</td>
+                            <td class="py-4 px-4">
                                 <p class="font-semibold text-slate-800">{{ $item->nama_tim }}</p>
-                                <p class="text-xs text-slate-500">Ketua: {{ $item->user->name ?? '-' }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Ketua: {{ $item->user->name ?? '-' }}</p>
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="py-4 px-4">
                                 <p class="font-medium text-indigo-600 text-xs">{{ $item->lomba->nama_lomba ?? '-' }}</p>
-                                <p class="text-slate-700 text-xs mt-0.5">{{ $item->judul_karya }}</p>
+                                <p class="text-slate-700 text-xs mt-1 leading-relaxed">{{ $item->judul_karya }}</p>
                             </td>
-                            <td class="py-3.5 px-4 text-slate-700 text-xs font-medium">
-                                <p>{{ $item->dosen->nama_dosen ?? '-' }}</p>
+                            <td class="py-4 px-4 text-slate-700 text-xs font-medium">
+                                <p class="leading-snug">{{ $item->dosen->nama_dosen ?? '-' }}</p>
 
-                                @if ($item->status_acc === 'disetujui' && $item->dosen)
+                                @if (Auth::user()->role !== 'dosen' && in_array($item->status_acc, ['disetujui', 'menunggu_selesai']) && $item->dosen)
                                     @php
+                                        $rawWa = (string) ($item->dosen->wa_number ?? '');
+                                        $cleanWa = preg_replace('/[^0-9]/', '', $rawWa);
+                                        if (str_starts_with($cleanWa, '0')) {
+                                            $cleanWa = '62' . substr($cleanWa, 1);
+                                        }
+
                                         $pesanWa = urlencode(
                                             "Halo Bapak/Ibu {$item->dosen->nama_dosen}, perkenalkan saya " .
                                             ($item->user->name ?? Auth::user()->name) .
@@ -66,18 +82,18 @@
                                         );
                                     @endphp
 
-                                    @if ($item->dosen->wa_number || $item->dosen->email)
+                                    @if ($cleanWa || $item->dosen->email)
                                         <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                                            @if ($item->dosen->wa_number)
-                                                <a href="https://wa.me/{{ $item->dosen->wa_number }}?text={{ $pesanWa }}"
+                                            @if ($cleanWa)
+                                                <a href="https://wa.me/{{ $cleanWa }}?text={{ $pesanWa }}"
                                                    target="_blank" rel="noopener"
-                                                   class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                                                   class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition whitespace-nowrap">
                                                     WhatsApp
                                                 </a>
                                             @endif
                                             @if ($item->dosen->email)
                                                 <a href="mailto:{{ $item->dosen->email }}?subject={{ $subjekEmail }}&body={{ $pesanWa }}"
-                                                   class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                                                   class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition whitespace-nowrap">
                                                     Email
                                                 </a>
                                             @endif
@@ -85,27 +101,43 @@
                                     @endif
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="py-4 px-4 whitespace-nowrap">
                                 @if ($item->status_acc === 'disetujui')
-                                    <span class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full">Disetujui (ACC)</span>
+                                    <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full">Disetujui (ACC)</span>
+                                @elseif ($item->status_acc === 'menunggu_selesai')
+                                    <span class="inline-block bg-purple-50 text-purple-700 text-xs font-semibold px-2.5 py-1 rounded-full">Menunggu ACC Selesai</span>
+                                @elseif ($item->status_acc === 'selesai')
+                                    <span class="inline-block bg-sky-50 text-sky-700 text-xs font-semibold px-2.5 py-1 rounded-full">Selesai Bimbingan</span>
                                 @elseif ($item->status_acc === 'ditolak')
-                                    <span class="bg-rose-50 text-rose-700 text-xs font-semibold px-2.5 py-1 rounded-full">Ditolak</span>
+                                    <span class="inline-block bg-rose-50 text-rose-700 text-xs font-semibold px-2.5 py-1 rounded-full">Ditolak</span>
                                 @else
-                                    <span class="bg-amber-50 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-full">Menunggu ACC</span>
+                                    <span class="inline-block bg-amber-50 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-full">Menunggu ACC</span>
                                 @endif
                                 @if ($item->catatan_dosen)
-                                    <p class="text-[11px] text-slate-500 mt-1 italic">"{{ $item->catatan_dosen }}"</p>
+                                    <p class="text-[11px] text-slate-500 mt-1 italic whitespace-normal max-w-[180px]">"{{ $item->catatan_dosen }}"</p>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 text-center">
-                                <div class="inline-flex items-center gap-2">
-                                    <a href="{{ route('pengajuan.edit', $item->id) }}" class="text-xs font-medium {{ Auth::user()->role === 'mahasiswa' ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100' }} px-3 py-1.5 rounded-lg transition">
+                            <td class="py-4 px-4 text-center whitespace-nowrap">
+                                <div class="inline-flex items-center justify-center gap-1.5">
+                                    @if (Auth::user()->role === 'mahasiswa' && $item->status_acc === 'disetujui')
+                                        <form action="{{ route('pengajuan.update', $item->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="aksi_mahasiswa" value="ajukan_selesai">
+                                            <button type="submit" onclick="return confirm('Ajukan penyelesaian bimbingan ini ke dosen pembimbing?')" class="text-xs font-medium text-sky-700 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 px-2.5 py-1.5 rounded-lg transition whitespace-nowrap">
+                                                Ajukan Selesai
+                                            </button>
+                                        </form>
+                                    @endif
+
+                                    <a href="{{ route('pengajuan.edit', $item->id) }}" class="text-xs font-medium {{ Auth::user()->role === 'mahasiswa' ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100' }} px-3 py-1.5 rounded-lg transition whitespace-nowrap">
                                         {{ Auth::user()->role === 'mahasiswa' ? 'Edit' : 'Validasi ACC' }}
                                     </a>
+
                                     <form action="{{ route('pengajuan.destroy', $item->id) }}" method="POST" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" onclick="return confirm('Hapus data pengajuan ini?')" class="text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition">
+                                        <button type="submit" onclick="return confirm('Hapus data pengajuan ini?')" class="text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition whitespace-nowrap">
                                             Hapus
                                         </button>
                                     </form>

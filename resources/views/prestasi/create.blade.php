@@ -61,7 +61,7 @@
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1.5">Unggah File Sertifikat (PDF / JPG / PNG, Maks 2MB)</label>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Unggah File Sertifikat (PDF / JPG / PNG, Maks 5MB)</label>
                 <input type="file" name="file_sertifikat" accept=".pdf,.jpg,.jpeg,.png"
                        class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50">
             </div>

@@ -22,6 +22,12 @@
         </div>
     @endif
 
+    @if (session('error'))
+        <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -37,6 +43,9 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200 text-sm">
                     @forelse ($prestasis as $item)
+                        @php
+                            $punyaSertifikat = !empty($item->file_sertifikat) || !empty(trim((string) $item->nomor_sertifikat));
+                        @endphp
                         <tr class="hover:bg-slate-50 transition">
                             <td class="py-3.5 px-4 text-slate-500">{{ $loop->iteration }}</td>
                             <td class="py-3.5 px-4">
@@ -57,13 +66,20 @@
                                     <a href="{{ asset('storage/' . $item->file_sertifikat) }}" target="_blank" class="text-indigo-600 font-semibold hover:underline">
                                         📄 Lihat File Sertifikat ↗
                                     </a>
-                                    <p class="text-slate-400 mt-0.5">No: {{ $item->nomor_sertifikat ?? '-' }}</p>
+                                    @if ($item->nomor_sertifikat)
+                                        <p class="text-slate-400 mt-0.5">No: {{ $item->nomor_sertifikat }}</p>
+                                    @endif
+                                @elseif (!empty($item->nomor_sertifikat))
+                                    <p class="text-slate-700 font-medium">No: {{ $item->nomor_sertifikat }}</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">File belum diunggah</p>
                                 @else
-                                    <span class="text-slate-400">Belum diunggah</span>
+                                    <span class="text-slate-400">Hanya progres lomba</span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4">
-                                @if ($item->status_verifikasi === 'valid')
+                                @if (!$punyaSertifikat)
+                                    <span class="bg-slate-100 text-slate-600 text-xs font-semibold px-2.5 py-1 rounded-full">Progres Saja</span>
+                                @elseif ($item->status_verifikasi === 'valid')
                                     <span class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full">Valid</span>
                                 @elseif ($item->status_verifikasi === 'ditolak')
                                     <span class="bg-rose-50 text-rose-700 text-xs font-semibold px-2.5 py-1 rounded-full">Ditolak</span>
@@ -73,12 +89,14 @@
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <div class="inline-flex items-center gap-2">
-                                    @if (Auth::user()->role !== 'dosen')
-                                        <a href="{{ route('prestasi.edit', $item->id) }}" class="text-xs font-medium {{ Auth::user()->role === 'admin' ? 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100' : 'text-amber-600 bg-amber-50 hover:bg-amber-100' }} px-3 py-1.5 rounded-lg transition">
-                                            {{ Auth::user()->role === 'admin' ? 'Verifikasi' : 'Update' }}
+                                    @if (Auth::user()->role === 'admin' && $punyaSertifikat)
+                                        <a href="{{ route('prestasi.edit', $item->id) }}" class="text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+                                            Verifikasi
                                         </a>
-                                    @endif
-                                    @if (Auth::user()->role === 'mahasiswa')
+                                    @elseif (Auth::user()->role === 'mahasiswa')
+                                        <a href="{{ route('prestasi.edit', $item->id) }}" class="text-xs font-medium text-amber-600 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition">
+                                            Update
+                                        </a>
                                         <form action="{{ route('prestasi.destroy', $item->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
@@ -86,6 +104,8 @@
                                                 Hapus
                                             </button>
                                         </form>
+                                    @else
+                                        <span class="text-xs text-slate-400">-</span>
                                     @endif
                                 </div>
                             </td>

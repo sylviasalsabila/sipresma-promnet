@@ -40,6 +40,9 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200 text-sm">
                     @forelse ($dosens as $dosen)
+                        @php
+                            $kuotaTersisa = $dosen->sisa_kuota ?? ($dosen->kuota_bimbingan ?? 0);
+                        @endphp
                         <tr class="hover:bg-slate-50 transition">
                             <td class="py-3.5 px-4 text-slate-500">{{ $loop->iteration }}</td>
                             <td class="py-3.5 px-4 text-slate-600 font-mono text-xs">{{ $dosen->nip }}</td>
@@ -63,7 +66,9 @@
                                     <span class="text-slate-400">-</span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 text-slate-600">{{ $dosen->kuota_bimbingan }} Tim</td>
+                            <td class="py-3.5 px-4 {{ $kuotaTersisa > 0 ? 'text-slate-600' : 'text-rose-600 font-semibold' }}">
+                                {{ $kuotaTersisa }} Tim
+                            </td>
                             @if (Auth::user()->role === 'admin')
                                 <td class="py-3.5 px-4 text-center">
                                     <div class="inline-flex items-center gap-2">

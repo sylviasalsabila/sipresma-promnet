@@ -28,7 +28,33 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Halaman Dashboard per Peran (Dilindungi middleware auth)
 Route::middleware('auth')->group(function () {
-    Route::get('/admin/dashboard', fn() => view('admin.dashboard'))->name('admin.dashboard');
+    Route::get('/admin/dashboard', function () {
+        $totalLombaCount = Lomba::count();
+        $totalKategoriCount = Kategori::count();
+
+        $sertifikatPerluVerifikasiCount = Prestasi::where(function ($q) {
+                $q->where(function ($q2) {
+                    $q2->whereNotNull('file_sertifikat')
+                       ->where('file_sertifikat', '!=', '');
+                })->orWhere(function ($q2) {
+                    $q2->whereNotNull('nomor_sertifikat')
+                       ->where('nomor_sertifikat', '!=', '');
+                });
+            })
+            ->whereIn(DB::raw('LOWER(TRIM(COALESCE(status_verifikasi, "")))'), [
+                'pending',
+                'menunggu',
+                'menunggu verifikasi',
+                'menunggu_verifikasi',
+            ])
+            ->count();
+
+        return view('admin.dashboard', compact(
+            'totalLombaCount',
+            'totalKategoriCount',
+            'sertifikatPerluVerifikasiCount'
+        ));
+    })->name('admin.dashboard');
 
     Route::get('/dosen/dashboard', function () {
         $user = auth()->user();
@@ -52,14 +78,14 @@ Route::middleware('auth')->group(function () {
 
         // Hitung pengajuan masuk menggunakan kolom status_acc
         $jumlahPengajuanMasuk = $semuaPengajuan->filter(function ($item) {
-            $status = strtolower((string) ($item->status_acc ?? $item->status));
+            $status = strtolower(trim((string) ($item->status_acc ?? '')));
             return in_array($status, ['menunggu', 'pending', 'diajukan', 'baru']);
         })->count();
 
-        // Hitung tim bimbingan aktif menggunakan kolom status_acc
+        // Hitung tim bimbingan aktif (termasuk menunggu_selesai; status 'selesai' melepas kuota)
         $timBimbinganAktif = $semuaPengajuan->filter(function ($item) {
-            $status = strtolower((string) ($item->status_acc ?? $item->status));
-            return in_array($status, ['disetujui', 'diterima', 'aktif', 'approved']);
+            $status = strtolower(trim((string) ($item->status_acc ?? '')));
+            return in_array($status, ['disetujui', 'diterima', 'aktif', 'approved', 'menunggu_selesai']);
         })->count();
 
         $kuotaDasar = $dosen->kuota_bimbingan ?? 5;
@@ -88,11 +114,13 @@ Route::middleware('auth')->group(function () {
             ->latest()
             ->first();
 
-        $statusRaw = strtolower((string) ($pengajuanTerakhir->status_acc ?? $pengajuanTerakhir->status ?? ''));
+        $statusRaw = strtolower(trim((string) ($pengajuanTerakhir->status_acc ?? '')));
 
         $statusPengajuanLabel = match ($statusRaw) {
             'menunggu', 'pending', 'diajukan', 'baru' => 'Menunggu ACC',
             'disetujui', 'diterima', 'aktif', 'approved' => 'Disetujui',
+            'menunggu_selesai' => 'Menunggu ACC Selesai',
+            'selesai' => 'Selesai Bimbingan',
             'ditolak', 'rejected' => 'Ditolak',
             default => $pengajuanTerakhir ? ucfirst($statusRaw) : 'Belum Mengajukan',
         };
@@ -100,14 +128,24 @@ Route::middleware('auth')->group(function () {
         $lombaAktifCount = Lomba::where('status', 'aktif')->count();
 
         $sertifikatTerverifikasiCount = Prestasi::whereHas('pengajuan', function ($q) use ($user) {
-            $q->where('user_id', $user->id);
-        })->whereIn(DB::raw('LOWER(COALESCE(status_verifikasi, ""))'), [
-            'valid',
-            'terverifikasi',
-            'diverifikasi',
-            'verified',
-            'disetujui',
-        ])->count();
+                $q->where('user_id', $user->id);
+            })
+            ->where(function ($q) {
+                $q->where(function ($q2) {
+                    $q2->whereNotNull('file_sertifikat')
+                       ->where('file_sertifikat', '!=', '');
+                })->orWhere(function ($q2) {
+                    $q2->whereNotNull('nomor_sertifikat')
+                       ->where('nomor_sertifikat', '!=', '');
+                });
+            })
+            ->whereIn(DB::raw('LOWER(TRIM(COALESCE(status_verifikasi, "")))'), [
+                'valid',
+                'terverifikasi',
+                'diverifikasi',
+                'verified',
+            ])
+            ->count();
 
         return view('mahasiswa.dashboard', compact(
             'pengajuanTerakhir',
