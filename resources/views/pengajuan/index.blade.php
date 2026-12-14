@@ -50,7 +50,40 @@
                                 <p class="text-slate-700 text-xs mt-0.5">{{ $item->judul_karya }}</p>
                             </td>
                             <td class="py-3.5 px-4 text-slate-700 text-xs font-medium">
-                                {{ $item->dosen->nama_dosen ?? '-' }}
+                                <p>{{ $item->dosen->nama_dosen ?? '-' }}</p>
+
+                                @if ($item->status_acc === 'disetujui' && $item->dosen)
+                                    @php
+                                        $pesanWa = urlencode(
+                                            "Halo Bapak/Ibu {$item->dosen->nama_dosen}, perkenalkan saya " .
+                                            ($item->user->name ?? Auth::user()->name) .
+                                            " dari tim \"{$item->nama_tim}\" untuk lomba " .
+                                            ($item->lomba->nama_lomba ?? '-') .
+                                            " (Judul: \"{$item->judul_karya}\"). Terima kasih telah menyetujui pengajuan bimbingan kami di SIPRESMA. Mohon arahan untuk jadwal bimbingan selanjutnya."
+                                        );
+                                        $subjekEmail = rawurlencode(
+                                            "Bimbingan Lomba " . ($item->lomba->nama_lomba ?? '') . " - Tim {$item->nama_tim}"
+                                        );
+                                    @endphp
+
+                                    @if ($item->dosen->wa_number || $item->dosen->email)
+                                        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                            @if ($item->dosen->wa_number)
+                                                <a href="https://wa.me/{{ $item->dosen->wa_number }}?text={{ $pesanWa }}"
+                                                   target="_blank" rel="noopener"
+                                                   class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                                                    WhatsApp
+                                                </a>
+                                            @endif
+                                            @if ($item->dosen->email)
+                                                <a href="mailto:{{ $item->dosen->email }}?subject={{ $subjekEmail }}&body={{ $pesanWa }}"
+                                                   class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                                                    Email
+                                                </a>
+                                            @endif
+                                        </div>
+                                    @endif
+                                @endif
                             </td>
                             <td class="py-3.5 px-4">
                                 @if ($item->status_acc === 'disetujui')

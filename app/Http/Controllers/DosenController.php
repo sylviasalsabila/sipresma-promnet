@@ -10,6 +10,7 @@ class DosenController extends Controller
     public function index()
     {
         $dosens = Dosen::latest()->get();
+
         return view('dosen_data.index', compact('dosens'));
     }
 
@@ -20,16 +21,27 @@ class DosenController extends Controller
 
     public function store(Request $request)
     {
-        $validated =$request->validate([
-            'nip' => 'required|unique:dosens,nip',
+        $validated = $request->validate([
+            'nip' => 'required|string|max:50|unique:dosens,nip',
             'nama_dosen' => 'required|string|max:255',
             'bidang_keahlian' => 'required|string|max:255',
             'kuota_bimbingan' => 'required|integer|min:1',
+            'no_wa' => 'nullable|string|max:25',
+            'email' => 'nullable|email|max:255',
+        ], [
+            'nip.required' => 'NIP / NIDN wajib diisi.',
+            'nip.unique' => 'NIP / NIDN tersebut sudah terdaftar.',
+            'nama_dosen.required' => 'Nama dosen wajib diisi.',
+            'bidang_keahlian.required' => 'Bidang keahlian wajib diisi.',
+            'kuota_bimbingan.required' => 'Kuota bimbingan wajib diisi.',
+            'email.email' => 'Format email dosen tidak valid.',
         ]);
 
         Dosen::create($validated);
 
-        return redirect()->route('dosen-data.index')->with('success', 'Data dosen berhasil ditambahkan.');
+        return redirect()
+            ->route('dosen-data.index')
+            ->with('success', 'Data dosen berhasil ditambahkan.');
     }
 
     public function edit(Dosen $dosen_datum)
@@ -37,23 +49,37 @@ class DosenController extends Controller
         return view('dosen_data.edit', ['dosen' => $dosen_datum]);
     }
 
-    public function update(Request $request, Dosen$dosen_datum)
+    public function update(Request $request, Dosen $dosen_datum)
     {
-        $validated =$request->validate([
-            'nip' => 'required|unique:dosens,nip,' . $dosen_datum->id,
+        $validated = $request->validate([
+            'nip' => 'required|string|max:50|unique:dosens,nip,' . $dosen_datum->id,
             'nama_dosen' => 'required|string|max:255',
             'bidang_keahlian' => 'required|string|max:255',
             'kuota_bimbingan' => 'required|integer|min:1',
+            'no_wa' => 'nullable|string|max:25',
+            'email' => 'nullable|email|max:255',
+        ], [
+            'nip.required' => 'NIP / NIDN wajib diisi.',
+            'nip.unique' => 'NIP / NIDN tersebut sudah digunakan dosen lain.',
+            'nama_dosen.required' => 'Nama dosen wajib diisi.',
+            'bidang_keahlian.required' => 'Bidang keahlian wajib diisi.',
+            'kuota_bimbingan.required' => 'Kuota bimbingan wajib diisi.',
+            'email.email' => 'Format email dosen tidak valid.',
         ]);
 
         $dosen_datum->update($validated);
 
-        return redirect()->route('dosen-data.index')->with('success', 'Data dosen berhasil diperbarui.');
+        return redirect()
+            ->route('dosen-data.index')
+            ->with('success', 'Data dosen berhasil diperbarui.');
     }
 
     public function destroy(Dosen $dosen_datum)
     {
         $dosen_datum->delete();
-        return redirect()->route('dosen-data.index')->with('success', 'Data dosen berhasil dihapus.');
+
+        return redirect()
+            ->route('dosen-data.index')
+            ->with('success', 'Data dosen berhasil dihapus.');
     }
 }

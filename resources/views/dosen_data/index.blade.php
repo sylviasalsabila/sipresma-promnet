@@ -7,7 +7,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
             <h2 class="text-xl font-bold text-slate-800">Daftar Dosen & Bidang Keahlian</h2>
-            <p class="text-sm text-slate-500">Daftar dosen pembimbing lomba beserta bidang keahlian dan kuota bimbingan.</p>
+            <p class="text-sm text-slate-500">Daftar dosen pembimbing lomba beserta bidang keahlian, kontak, dan kuota bimbingan.</p>
         </div>
         @if (Auth::user()->role === 'admin')
             <a href="{{ route('dosen-data.create') }}" class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition">
@@ -31,6 +31,7 @@
                         <th class="py-3.5 px-4">NIP / NIDN</th>
                         <th class="py-3.5 px-4">Nama Dosen</th>
                         <th class="py-3.5 px-4">Bidang Keahlian</th>
+                        <th class="py-3.5 px-4">Kontak</th>
                         <th class="py-3.5 px-4">Kuota</th>
                         @if (Auth::user()->role === 'admin')
                             <th class="py-3.5 px-4 text-center w-40">Aksi</th>
@@ -47,6 +48,20 @@
                                 <span class="bg-indigo-50 text-indigo-700 text-xs font-medium px-2.5 py-1 rounded-md">
                                     {{ $dosen->bidang_keahlian }}
                                 </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-600">
+                                @if ($dosen->no_wa || $dosen->email)
+                                    <div class="space-y-1">
+                                        @if ($dosen->no_wa)
+                                            <div>WA: <span class="font-medium text-slate-700">{{ $dosen->no_wa }}</span></div>
+                                        @endif
+                                        @if ($dosen->email)
+                                            <div>Email: <span class="font-medium text-slate-700">{{ $dosen->email }}</span></div>
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-slate-400">-</span>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4 text-slate-600">{{ $dosen->kuota_bimbingan }} Tim</td>
                             @if (Auth::user()->role === 'admin')
@@ -68,7 +83,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 px-4 text-center text-slate-400">
+                            <td colspan="{{ Auth::user()->role === 'admin' ? 7 : 6 }}" class="py-8 px-4 text-center text-slate-400">
                                 Belum ada data dosen yang terdaftar.
                             </td>
                         </tr>

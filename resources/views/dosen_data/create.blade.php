@@ -10,7 +10,7 @@
                 ← Kembali ke Daftar Dosen
             </a>
             <h2 class="text-xl font-bold text-slate-800 mt-2">Tambah Data Dosen</h2>
-            <p class="text-sm text-slate-500">Tambahkan profil dosen pembimbing beserta bidang keahliannya.</p>
+            <p class="text-sm text-slate-500">Tambahkan profil dosen pembimbing beserta bidang keahlian dan kontak koordinasinya.</p>
         </div>
 
         @if ($errors->any())
@@ -48,6 +48,20 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Kuota Bimbingan <span class="text-rose-500">*</span></label>
                     <input type="number" name="kuota_bimbingan" value="{{ old('kuota_bimbingan', 5) }}" min="1" required
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Nomor WhatsApp</label>
+                    <input type="text" name="no_wa" value="{{ old('no_wa') }}" placeholder="Contoh: 081234567890"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Email Dosen</label>
+                    <input type="email" name="email" value="{{ old('email') }}" placeholder="Contoh: nama.dosen@upi.edu"
                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
             </div>

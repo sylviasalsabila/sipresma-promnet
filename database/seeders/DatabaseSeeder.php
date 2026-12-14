@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         User::create([
-            'name' => 'Ibu Andini Setya, M.Ds.',
+            'name' => 'Yogi Prasetyo, S.Kom., M.Kom.',
             'email' => 'dosen@sipresma.test',
             'password' => Hash::make('password'),
             'role' => 'dosen',

@@ -53,13 +53,13 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Nama Tim <span class="text-rose-500">*</span></label>
-                    <input type="text" name="nama_tim" value="{{ old('nama_tim') }}" required placeholder="Contoh: Tim Nautika Tech"
+                    <input type="text" name="nama_tim" value="{{ old('nama_tim') }}" required placeholder="Contoh: Tim Kemakom"
                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">Nama Anggota Tim</label>
-                    <input type="text" name="anggota_tim" value="{{ old('anggota_tim') }}" placeholder="Contoh: Sylvia, Azmi, Fajar"
+                    <input type="text" name="anggota_tim" value="{{ old('anggota_tim') }}" placeholder="Contoh: Khansa, Salsa, Dhea"
                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
             </div>
