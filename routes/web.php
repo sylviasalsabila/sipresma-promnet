@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -205,7 +206,10 @@ Route::middleware('auth')->get('/katalog-lomba', function () {
 
 
 // Pengajuan
+
+// Semua role dapat melihat dan memperbarui pengajuan sesuai hak akses controller
 Route::middleware(['auth', 'role:admin,dosen,mahasiswa'])->group(function () {
+
     Route::get('/pengajuan', [PengajuanController::class, 'index'])
         ->name('pengajuan.index');
 
@@ -213,7 +217,9 @@ Route::middleware(['auth', 'role:admin,dosen,mahasiswa'])->group(function () {
         ->name('pengajuan.update');
 });
 
+// Khusus mahasiswa
 Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
+
     Route::get('/pengajuan/create', [PengajuanController::class, 'create'])
         ->name('pengajuan.create');
 
@@ -222,6 +228,17 @@ Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
 
     Route::get('/pengajuan/{pengajuan}/edit', [PengajuanController::class, 'edit'])
         ->name('pengajuan.edit');
+});
+
+// Khusus admin dan dosen
+Route::middleware(['auth', 'role:admin,dosen'])->group(function () {
+
+    Route::get('/pengajuan/{pengajuan}/validasi', [PengajuanController::class, 'validasi'])
+        ->name('pengajuan.validasi');
+});
+
+// Admin dan mahasiswa dapat menghapus pengajuan
+Route::middleware(['auth', 'role:admin,mahasiswa'])->group(function () {
 
     Route::delete('/pengajuan/{pengajuan}', [PengajuanController::class, 'destroy'])
         ->name('pengajuan.destroy');
@@ -230,6 +247,7 @@ Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
 
 // Prestasi
 Route::middleware(['auth', 'role:admin,mahasiswa'])->group(function () {
+
     Route::get('/prestasi', [PrestasiController::class, 'index'])
         ->name('prestasi.index');
 
@@ -240,7 +258,9 @@ Route::middleware(['auth', 'role:admin,mahasiswa'])->group(function () {
         ->name('prestasi.update');
 });
 
+// Khusus mahasiswa
 Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
+
     Route::get('/prestasi/create', [PrestasiController::class, 'create'])
         ->name('prestasi.create');
 

@@ -36,6 +36,13 @@ class PengajuanController extends Controller
         return view('pengajuan.create', compact('dosens', 'lombas'));
     }
 
+    public function validasi(Pengajuan $pengajuan)
+    {
+        $pengajuan->load(['user', 'dosen', 'lomba']);
+
+        return view('pengajuan.validasi', compact('pengajuan'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
