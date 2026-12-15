@@ -12,6 +12,14 @@
                 {{ Auth::user()->role === 'mahasiswa' ? 'Pantau status persetujuan (ACC) dosen pembimbing untuk timmu.' : 'Tinjau dan berikan validasi (ACC) pada pengajuan bimbingan mahasiswa.' }}
             </p>
         </div>
+
+        @if (Auth::user()->role === 'mahasiswa')
+            <a href="{{ route('pengajuan.create') }}"
+               class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition shadow-sm whitespace-nowrap">
+                <span class="text-lg leading-none">+</span>
+                Ajukan Bimbingan Baru
+            </a>
+        @endif
     </div>
 
     @if (session('success'))
@@ -181,16 +189,18 @@
                                         </a>
                                     @endif
 
-                                    <form action="{{ route('pengajuan.destroy', $item->id) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
+                                    @if (in_array(Auth::user()->role, ['admin', 'mahasiswa']))
+                                        <form action="{{ route('pengajuan.destroy', $item->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('DELETE')
 
-                                        <button type="submit"
-                                                onclick="return confirm('Hapus data pengajuan ini?')"
-                                                class="text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition whitespace-nowrap">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                            <button type="submit"
+                                                    onclick="return confirm('Hapus data pengajuan ini?')"
+                                                    class="text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition whitespace-nowrap">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
 
                                 </div>
                             </td>

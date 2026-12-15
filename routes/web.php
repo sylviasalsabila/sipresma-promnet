@@ -66,7 +66,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::resource('lomba', LombaController::class);
     Route::resource('kategori', KategoriController::class);
-    Route::resource('dosen-data', DosenController::class);
+
+    Route::resource('dosen-data', DosenController::class)->except(['index']);
 });
 
 
@@ -205,9 +206,14 @@ Route::middleware('auth')->get('/katalog-lomba', function () {
 })->name('katalog.index');
 
 
-// Pengajuan
+// Data dosen: semua role dapat melihat
+Route::middleware(['auth', 'role:admin,dosen,mahasiswa'])->group(function () {
+    Route::get('/dosen-data', [DosenController::class, 'index'])
+        ->name('dosen-data.index');
+});
 
-// Semua role dapat melihat dan memperbarui pengajuan sesuai hak akses controller
+
+// Pengajuan
 Route::middleware(['auth', 'role:admin,dosen,mahasiswa'])->group(function () {
 
     Route::get('/pengajuan', [PengajuanController::class, 'index'])
@@ -245,11 +251,15 @@ Route::middleware(['auth', 'role:admin,mahasiswa'])->group(function () {
 });
 
 
-// Prestasi
-Route::middleware(['auth', 'role:admin,mahasiswa'])->group(function () {
+// Prestasi: semua role dapat melihat
+Route::middleware(['auth', 'role:admin,dosen,mahasiswa'])->group(function () {
 
     Route::get('/prestasi', [PrestasiController::class, 'index'])
         ->name('prestasi.index');
+});
+
+// Admin dan mahasiswa dapat mengedit prestasi
+Route::middleware(['auth', 'role:admin,mahasiswa'])->group(function () {
 
     Route::get('/prestasi/{prestasi}/edit', [PrestasiController::class, 'edit'])
         ->name('prestasi.edit');
